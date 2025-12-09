@@ -52,7 +52,7 @@ const translations = {
     },
     timeLabels: { daysAgo: "days ago" },
     subtitle: "Monitor and manage all your crops in one place",
-    brandTitle: "AgroSubhidha",
+    brandTitle: "Agro Suvidha",
     brandSubtitle: "Farmer's Digital Companion",
     navHome: "Home",
     navCrops: "Crops",
@@ -618,7 +618,7 @@ function CropManager() {
       {/* Topbar */}
       <div className="topbar">
         <div className="brand">
-          <div className="brand-icon">🌱</div>
+          <div className="brand-icon"></div>
           <div className="brand-text">
             <div className="brand-title">{t.brandTitle}</div>
             <div className="brand-subtitle">{t.brandSubtitle}</div>

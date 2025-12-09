@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import "../styles/FieldOfficerResult.css";
 
 export default function FieldOfficerResult() {
@@ -16,90 +16,115 @@ export default function FieldOfficerResult() {
     soilImage: null,
   });
 
-  // case 2: no crop planted → 3 cards
   const [results, setResults] = useState([]);
-  // case 1: crop already planted → detailed advisory object
   const [advisory, setAdvisory] = useState(null);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleChange = (field, value) => {
+  const BACKEND_URL = "https://farmer-advisor-lgi7fbyfyq-uc.a.run.app";
+
+  const handleChange = useCallback((field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
+  }, []);
 
-  const handleRadioChange = (value) => {
+  const handleRadioChange = useCallback((value) => {
     setFormData((prev) => ({ ...prev, pastCultivated: value }));
-  };
+  }, []);
 
-  const handleImageChange = (e) => {
+  const handleImageChange = useCallback((e) => {
     if (e.target.files.length > 0) {
       setFormData((prev) => ({ ...prev, soilImage: e.target.files[0] }));
     }
-  };
+  }, []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
 
-    if (!formData.soilImage && !formData.soilType) {
-      alert("Please either upload a soil image or select soil type.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError("");
-      setResults([]);
-      setAdvisory(null);
-
-      const fd = new FormData();
-
-      if (formData.soilImage) {
-        fd.append("image", formData.soilImage);
-      }
-      if (formData.soilType) {
-        fd.append("soil_type", formData.soilType);
+      if (!formData.soilImage && !formData.soilType) {
+        setError("Please either upload a soil image or select soil type.");
+        return;
       }
 
-      fd.append("land_size", String(formData.landSize || 0));
-      fd.append("soil_pH", String(formData.soilPH || 7));
-      fd.append("water_availability", formData.waterAvailability);
-      fd.append("season", formData.season);
-      fd.append("region", formData.region);
-      fd.append("budget_level", formData.budgetLevel);
-      fd.append("past_crop_history", formData.pastCropHistory || "");
-      fd.append("crop_planted", String(formData.pastCultivated === "yes"));
+      try {
+        setLoading(true);
+        setError("");
+        setResults([]);
+        setAdvisory(null);
 
-      if (formData.pastCultivated === "yes" && formData.pastCropType) {
-        fd.append("planted_crop", formData.pastCropType);
+        const fd = new FormData();
+
+        // REQUIRED fields - backend expects these EXACT names:
+        fd.append("land_size", formData.landSize || "0");
+        fd.append("soil_pH", formData.soilPH || "7.0");
+        fd.append("region", formData.region);
+        fd.append("season", formData.season);
+        fd.append("water_availability", formData.waterAvailability);
+        fd.append("budget_level", formData.budgetLevel);
+
+        // Force past_crop_history as REQUIRED (even empty):
+        fd.append("past_crop_history", formData.pastCropHistory || "none");
+
+        if (formData.soilImage) {
+          fd.append("soil_image", formData.soilImage);
+        }
+        if (formData.soilType) {
+          fd.append("soil_type", formData.soilType);
+        }
+
+        fd.append(
+          "crop_planted",
+          formData.pastCultivated === "yes" ? "true" : "false"
+        );
+
+        if (formData.pastCultivated === "yes" && formData.pastCropType) {
+          fd.append("planted_crop", formData.pastCropType);
+        }
+
+        // Debug FormData
+        console.log("Sending FormData:");
+        for (let [key, value] of fd.entries()) {
+          console.log(key, value);
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+        const res = await fetch(`${BACKEND_URL}/recommend-soil/`, {
+          method: "POST",
+          body: fd,
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Backend error:", res.status, errorText);
+          throw new Error(`HTTP ${res.status}: ${errorText.slice(0, 100)}`);
+        }
+
+        const data = await res.json();
+        console.log("Response data:", data);
+
+        if (formData.pastCultivated === "yes") {
+          setAdvisory(data);
+        } else {
+          setResults(data.recommendations || []);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          setError("Request timeout - please try again");
+        } else {
+          console.error(err);
+          setError(err.message || "Something went wrong");
+        }
+      } finally {
+        setLoading(false);
       }
-
-      const res = await fetch("http://localhost:8003/recommend-soil", {
-        method: "POST",
-        body: fd,
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to get recommendations");
-      }
-
-      const data = await res.json();
-      console.log("advisor data:", data);
-
-      if (formData.pastCultivated === "yes") {
-        // planted crop → detailed advisory JSON
-        setAdvisory(data);
-      } else {
-        // no crop planted → 3 recommendations
-        setResults(data.recommendations || []);
-      }
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [formData, BACKEND_URL]
+  );
 
   return (
     <div className="advisor-form-container">
@@ -108,7 +133,21 @@ export default function FieldOfficerResult() {
         Provide accurate information for personalized crop recommendations
       </p>
 
-      {/* INPUT FORM */}
+      {error && (
+        <div
+          style={{
+            background: "#fee",
+            padding: "12px",
+            borderRadius: "8px",
+            marginBottom: "16px",
+            color: "#c33",
+            border: "1px solid #fcc",
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       <form className="advisor-form" onSubmit={handleSubmit}>
         <div className="row">
           <div className="form-group">
@@ -136,7 +175,6 @@ export default function FieldOfficerResult() {
               <option value="">Select region</option>
               <option value="punjab">Punjab</option>
               <option value="haryana">Haryana</option>
-              {/* add more */}
             </select>
           </div>
         </div>
@@ -211,7 +249,6 @@ export default function FieldOfficerResult() {
           </div>
         </div>
 
-        {/* Past crop question */}
         <div className="form-group">
           <label>
             Have you cultivated any crop in the past on this land?{" "}
@@ -314,14 +351,15 @@ export default function FieldOfficerResult() {
           </select>
         </div>
 
-        <button className="get-recommendation-btn" type="submit">
+        <button
+          className="get-recommendation-btn"
+          type="submit"
+          disabled={loading}
+        >
           {loading ? "Generating..." : "Get Recommendation"}
         </button>
       </form>
 
-      {error && <p style={{ marginTop: 16, color: "red" }}>{error}</p>}
-
-      {/* Loading card while waiting for backend */}
       {loading && (
         <div className="advisor-results loading-card">
           <div className="loading-inner">
@@ -335,7 +373,6 @@ export default function FieldOfficerResult() {
         </div>
       )}
 
-      {/* CASE 2: no crop planted → 3 recommendation cards */}
       {results.length > 0 && formData.pastCultivated === "no" && (
         <div className="advisor-results">
           <div className="results-badge">🌱 Recommendations Ready</div>
@@ -371,12 +408,11 @@ export default function FieldOfficerResult() {
                 <div className="crop-row">
                   <span className="label">Risk Level:</span>
                   <span
-                    className={
-                      "pill " +
-                      (crop.risk_level?.toLowerCase().includes("low")
+                    className={`pill ${
+                      crop.risk_level?.toLowerCase().includes("low")
                         ? "pill-low"
-                        : "pill-medium")
-                    }
+                        : "pill-medium"
+                    }`}
                   >
                     {crop.risk_level}
                   </span>
@@ -407,7 +443,6 @@ export default function FieldOfficerResult() {
         </div>
       )}
 
-      {/* CASE 1: crop already planted → detailed advisory */}
       {advisory && formData.pastCultivated === "yes" && (
         <div className="advisor-results planted-advisory">
           <div className="advisory-header-card">
@@ -428,63 +463,70 @@ export default function FieldOfficerResult() {
             </div>
           </div>
 
-          {/* Fertilizer plan */}
-          <section className="adv-section adv-fert">
-            <h4>{advisory.fertilizer_plan?.basal_title}</h4>
-            <ul>
-              {advisory.fertilizer_plan?.basal_points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-            <h4 style={{ marginTop: 16 }}>
-              {advisory.fertilizer_plan?.topdressing_title}
-            </h4>
-            <ul>
-              {advisory.fertilizer_plan?.topdressing_points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          {advisory.fertilizer_plan && (
+            <>
+              <section className="adv-section adv-fert">
+                <h4>{advisory.fertilizer_plan.basal_title}</h4>
+                <ul>
+                  {advisory.fertilizer_plan.basal_points?.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+                <h4 style={{ marginTop: 16 }}>
+                  {advisory.fertilizer_plan.topdressing_title}
+                </h4>
+                <ul>
+                  {advisory.fertilizer_plan.topdressing_points?.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          )}
 
-          {/* Irrigation schedule */}
-          <section className="adv-section adv-irrigation">
-            <h4>{advisory.irrigation_schedule?.title}</h4>
-            <ul>
-              {advisory.irrigation_schedule?.points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          {advisory.irrigation_schedule && (
+            <section className="adv-section adv-irrigation">
+              <h4>{advisory.irrigation_schedule.title}</h4>
+              <ul>
+                {advisory.irrigation_schedule.points?.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          {/* Major risks */}
-          <section className="adv-section adv-risks">
-            <h4>{advisory.major_risks?.title}</h4>
-            <ul>
-              {advisory.major_risks?.points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          {advisory.major_risks && (
+            <section className="adv-section adv-risks">
+              <h4>{advisory.major_risks.title}</h4>
+              <ul>
+                {advisory.major_risks.points?.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          {/* Preventive steps */}
-          <section className="adv-section adv-preventive">
-            <h4>{advisory.preventive_steps?.title}</h4>
-            <ul>
-              {advisory.preventive_steps?.points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          {advisory.preventive_steps && (
+            <section className="adv-section adv-preventive">
+              <h4>{advisory.preventive_steps.title}</h4>
+              <ul>
+                {advisory.preventive_steps.points?.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          {/* Warnings / advice */}
-          <section className="adv-section adv-warning">
-            <h4>{advisory.warnings_advice?.title}</h4>
-            <ul>
-              {advisory.warnings_advice?.points?.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          {advisory.warnings_advice && (
+            <section className="adv-section adv-warning">
+              <h4>{advisory.warnings_advice.title}</h4>
+              <ul>
+                {advisory.warnings_advice.points?.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
     </div>

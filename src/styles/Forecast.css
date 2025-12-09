@@ -1,204 +1,253 @@
-/* ----------------- */
-/* BASE + PAGE LAYOUT */
-/* ----------------- */
-
-.forecast-page {
-  background: #ddf6d2;
+/* ============ MAIN PAGE ============ */
+.officersignup-page {
   min-height: 100vh;
-}
-
-.forecast-language-selector {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 2000;
-}
-
-.forecast-language-dropdown {
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid #d1d5db;
-}
-
-/* ----------------- */
-/* TOPBAR */
-/* ----------------- */
-
-.forecast-topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: #059669;
-  color: white;
-  height: 60px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 16px;
-  z-index: 1500;
+  flex-direction: column;
 }
 
-.forecast-logo {
-  font-size: 24px;
-  font-weight: bold;
+/* Blue Theme */
+.officer-bg {
+  background: linear-gradient(to bottom right, #e0ecff, white, #d6e4ff);
 }
 
-.forecast-nav-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.forecast-nav-btn {
-  background: transparent;
-  color: white;
-  padding: 8px 12px;
-  border-radius: 6px;
-  text-decoration: none;
-}
-
-/* ----------------- */
-/* MAIN CONTAINER */
-/* ----------------- */
-
-.forecast-dashboard {
-  padding: 90px 16px 40px 16px;
-  max-width: 1200px;
-  margin: auto;
-}
-
-.forecast-dashboard-title {
-  font-size: 2rem;
-  font-weight: 600;
-  color: #04491b;
-}
-
-.forecast-last-updated {
-  color: #3b82f6;
-  margin-top: 6px;
-}
-
-/* ----------------- */
-/* CARDS */
-/* ----------------- */
-
-.forecast-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-}
-
-.forecast-card-title {
-  font-weight: 600;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ----------------- */
-/* CURRENT WEATHER */
-/* ----------------- */
-
-.forecast-current-weather {
-  display: flex;
-  align-items: center;
-  margin-top: 20px;
-  gap: 20px;
-}
-
-.forecast-weather-main-icon {
-  width: 60px;
-  height: 60px;
-  color: #3b82f6;
-}
-
-.forecast-temperature {
-  font-size: 40px;
-  font-weight: bold;
+.officer-text {
   color: #2563eb;
 }
 
-.forecast-condition {
-  color: #6b7280;
+.officer-icon-bg {
+  background-color: #dbeafe;
 }
 
-.forecast-feels {
+.officer-icon {
+  color: #2563eb;
+}
+
+.officersignup-badge {
+  background: #dbeafe;
+  color: #2563eb;
+  border: 1px solid #3b82f6;
+  border-radius: 34px;
+  padding: 6px 14px;
   font-size: 14px;
-  color: #6b7280;
+  font-weight: 600;
+  display: inline-block;
 }
 
-/* ----------------- */
-/* DETAILS GRID */
-/* ----------------- */
-
-.forecast-details-grid {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  font-size: 14px;
+.officer-overlay {
+  background: linear-gradient(to right, #2563eb90, #1d4ed890);
 }
 
-/* ----------------- */
-/* 7-DAY FORECAST */
-/* ----------------- */
-
-.forecast-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 12px;
-  margin-top: 20px;
+.officer-border {
+  border: 1px solid #3b82f6;
 }
 
-.forecast-grid-item {
-  background: #f9fafb;
-  padding: 10px;
-  border-radius: 8px;
+.officer-btn {
+  background: #2563eb;
+}
+.officer-btn:hover {
+  background: #1d4ed8;
+}
+
+.officer-link {
+  color: #2563eb;
+}
+
+/* ============ HEADER ============ */
+.officersignup-header {
+  padding: 24px;
   text-align: center;
 }
 
-.forecast-grid-icon {
-  width: 32px;
-  height: 32px;
-  margin: 10px auto;
+.officersignup-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
 }
 
-.forecast-condition-small {
-  font-size: 12px;
+.officersignup-logo-image-wrapper {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.officersignup-app-logo {
+  width: 210px;
+  height: auto;
+  object-fit: contain;
+}
+
+.officersignup-app-title {
+  font-size: 2.6rem;
+  font-weight: 600;
+  margin-bottom: 11px;
+}
+
+/* ============ BODY WRAPPER ============ */
+.officersignup-body {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.officersignup-container {
+  width: 100%;
+  max-width: 620px;
+}
+
+/* ============ HERO SECTION ============ */
+.officersignup-hero-card {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+
+.officersignup-hero-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.officersignup-hero-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+/* ============ SIGNUP CARD ============ */
+.officersignup-card {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.officersignup-title {
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ============ INPUT FIELDS ============ */
+.officersignup-field {
+  margin-bottom: 22px;
+}
+
+.officersignup-field-wrap {
+  position: relative;
+}
+
+.officersignup-field-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
   color: #6b7280;
 }
 
-/* ----------------- */
-/* PREDICTION */
-/* ----------------- */
+.officersignup-field-wrap input {
+  width: 100%;
+  padding: 10px 12px;
+  padding-left: 38px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  
+}
 
-.forecast-prediction-list {
-  margin-top: 16px;
+.officersignup-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ============ TOGGLE BOX (FIXED) ============ */
+.officersignup-toggle-box {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  width: 100%;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  gap: 10px; /* NEW — Perfect spacing between buttons */
 }
 
-.forecast-prediction-item {
-  background: #f1f5f9;
+.officersignup-toggle-btn {
+  flex: 1;
   padding: 10px;
-  border-radius: 6px;
-  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  font-size: 14px;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  color: #6b7280;
 }
 
-/* ----------------- */
-/* MOBILE */
-/* ----------------- */
+.officer-active {
+  background: #2563eb;
+  color: white;
+}
 
-@media(max-width: 768px){
-  .forecast-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* ============ TERMS (FIXED) ============ */
+.officersignup-terms-row {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Text + checkbox spacing */
+  margin: 12px 0;
+  
+}
 
-  .forecast-details-grid {
-    grid-template-columns: 1fr;
-  }
+.officersignup-terms-row input {
+  width: 16px;
+  height: 16px;
+}
+
+/* ============ BUTTON ============ */
+.officersignup-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  color: white;
+  margin-bottom: 12px;
+}
+
+.officersignup-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============ SIGNIN ROW ============ */
+.officersignup-signin-row {
+  text-align: center;
+  font-size: 14px;
+}
+
+/* ============ FORGOT PASSWORD LINK ============ */
+.officersignup-forgot-password-row {
+  text-align: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.officer-forgot-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.officer-forgot-link:hover {
+  color: #1e40af;
+  text-decoration: underline;
 }
